@@ -65,19 +65,24 @@ func send(ctx context.Context, chatID string, m Message) error {
 		client = client.Session(m.Session)
 	}
 
-	if m.File == nil {
-		_, err = client.Chatting.SendText(ctx, MessageTextRequest{
-			ChatID:      chatID,
-			Text:        m.Text,
-			LinkPreview: m.LinkPreview,
-		})
-		return err
+	// Send through the raw request and ignore WAHA's answer: the answer's
+	// shape differs between WAHA engines, and a body that doesn't decode
+	// must not fail (and so retry) a message WhatsApp already accepted.
+	session := client.SessionName()
+	var path string
+	var body any
+	switch {
+	case m.File == nil:
+		path = "/api/sendText"
+		body = MessageTextRequest{ChatID: chatID, Text: m.Text, LinkPreview: m.LinkPreview, Session: session}
+	case strings.HasPrefix(m.File.Mimetype, "image/"):
+		path = "/api/sendImage"
+		body = MessageImageRequest{ChatID: chatID, File: *m.File, Caption: m.Text, Session: session}
+	default:
+		path = "/api/sendFile"
+		body = MessageFileRequest{ChatID: chatID, File: *m.File, Caption: m.Text, Session: session}
 	}
-	if strings.HasPrefix(m.File.Mimetype, "image/") {
-		_, err = client.Chatting.SendImage(ctx, MessageImageRequest{ChatID: chatID, File: *m.File, Caption: m.Text})
-		return err
-	}
-	_, err = client.Chatting.SendFile(ctx, MessageFileRequest{ChatID: chatID, File: *m.File, Caption: m.Text})
+	_, err = client.HTTP().JSON(body).Post(ctx, path)
 	return err
 }
 

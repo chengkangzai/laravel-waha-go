@@ -138,7 +138,9 @@ waha.Message{
 }
 ```
 
-Queued notifications retry on connection errors and 5xx responses. A 4xx response won't be retried.
+Queued notifications retry on connection errors, 5xx responses, and 408, 409 and 429. Any other 4xx (a bad chat ID or a missing session, say) won't be retried.
+
+The channel ignores the body of WAHA's reply. Its shape depends on the WAHA engine, and a reply that didn't decode would otherwise fail a message WhatsApp already accepted and trigger a duplicate send.
 
 ## Testing
 
@@ -178,6 +180,13 @@ python3 scripts/generate.py go openapi/waha.openapi.json .
 
 ```shell
 go test ./...
+```
+
+To check that the generated types decode a real server's payloads (read-only, sends nothing):
+
+```shell
+WAHA_LIVE_URL=https://waha.example.com WAHA_LIVE_KEY=... WAHA_LIVE_SESSION=default \
+    go test -tags live -run Live -v ./...
 ```
 
 ## License

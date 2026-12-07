@@ -91,7 +91,7 @@ type PairingService struct {
 //
 // GET /api/{session}/auth/qr
 func (s *PairingService) GetQr(ctx context.Context, params *PairingGetQrParams) ([]byte, error) {
-	res, err := s.client.request().URLParameters("session", s.client.session).Query(params.values(s.client.session)).Send(ctx, "GET", "/api/{session}/auth/qr")
+	res, err := s.client.request().URLParameters("session", s.client.session).Query(params.values(s.client.session)).Accept("image/png").Send(ctx, "GET", "/api/{session}/auth/qr")
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +143,7 @@ func (s *PairingService) ConfirmPasskey(ctx context.Context) (any, error) {
 //
 // GET /api/screenshot
 func (s *PairingService) Screenshot(ctx context.Context, params *PairingScreenshotParams) ([]byte, error) {
-	res, err := s.client.request().Query(params.values(s.client.session)).Send(ctx, "GET", "/api/screenshot")
+	res, err := s.client.request().Query(params.values(s.client.session)).Accept("image/jpeg").Send(ctx, "GET", "/api/screenshot")
 	if err != nil {
 		return nil, err
 	}
@@ -195,18 +195,18 @@ func (s *APIKeysService) Control(ctx context.Context, body ScopedApiKeyRequest) 
 // Update — Update an API key
 //
 // PUT /api/keys/{id}
-func (s *APIKeysService) Update(ctx context.Context, iD string, body ApiKeyRequest) (ApiKeyDto, error) {
+func (s *APIKeysService) Update(ctx context.Context, id string, body ApiKeyRequest) (ApiKeyDto, error) {
 	if body.Session == "" {
 		body.Session = s.client.session
 	}
-	return decode[ApiKeyDto](s.client.request().URLParameters("id", iD).JSON(body).Send(ctx, "PUT", "/api/keys/{id}"))
+	return decode[ApiKeyDto](s.client.request().URLParameters("id", id).JSON(body).Send(ctx, "PUT", "/api/keys/{id}"))
 }
 
 // Delete — Delete an API key
 //
 // DELETE /api/keys/{id}
-func (s *APIKeysService) Delete(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("id", iD).Send(ctx, "DELETE", "/api/keys/{id}"))
+func (s *APIKeysService) Delete(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("id", id).Send(ctx, "DELETE", "/api/keys/{id}"))
 }
 
 // SessionsService calls the WAHA Sessions endpoints.
@@ -728,15 +728,15 @@ func (s *ChannelsService) Create(ctx context.Context, body CreateChannelRequest)
 // You can use either id (123@newsletter) OR invite code (https://www.whatsapp.com/channel/123)
 //
 // GET /api/{session}/channels/{id}
-func (s *ChannelsService) Get(ctx context.Context, iD string) (WahaChannel, error) {
-	return decode[WahaChannel](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/channels/{id}"))
+func (s *ChannelsService) Get(ctx context.Context, id string) (WahaChannel, error) {
+	return decode[WahaChannel](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/channels/{id}"))
 }
 
 // Delete — Delete the channel.
 //
 // DELETE /api/{session}/channels/{id}
-func (s *ChannelsService) Delete(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "DELETE", "/api/{session}/channels/{id}"))
+func (s *ChannelsService) Delete(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "DELETE", "/api/{session}/channels/{id}"))
 }
 
 // PreviewChannelMessages — Preview channel messages
@@ -745,36 +745,36 @@ func (s *ChannelsService) Delete(ctx context.Context, iD string) (any, error) {
 // (123@newsletter).
 //
 // GET /api/{session}/channels/{id}/messages/preview
-func (s *ChannelsService) PreviewChannelMessages(ctx context.Context, iD string, params *ChannelsPreviewChannelMessagesParams) ([]ChannelMessage, error) {
-	return decode[[]ChannelMessage](s.client.request().URLParameters("session", s.client.session, "id", iD).Query(params.values(s.client.session)).Send(ctx, "GET", "/api/{session}/channels/{id}/messages/preview"))
+func (s *ChannelsService) PreviewChannelMessages(ctx context.Context, id string, params *ChannelsPreviewChannelMessagesParams) ([]ChannelMessage, error) {
+	return decode[[]ChannelMessage](s.client.request().URLParameters("session", s.client.session, "id", id).Query(params.values(s.client.session)).Send(ctx, "GET", "/api/{session}/channels/{id}/messages/preview"))
 }
 
 // Follow — Follow the channel.
 //
 // POST /api/{session}/channels/{id}/follow
-func (s *ChannelsService) Follow(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/api/{session}/channels/{id}/follow"))
+func (s *ChannelsService) Follow(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/api/{session}/channels/{id}/follow"))
 }
 
 // Unfollow — Unfollow the channel.
 //
 // POST /api/{session}/channels/{id}/unfollow
-func (s *ChannelsService) Unfollow(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/api/{session}/channels/{id}/unfollow"))
+func (s *ChannelsService) Unfollow(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/api/{session}/channels/{id}/unfollow"))
 }
 
 // Mute — Mute the channel.
 //
 // POST /api/{session}/channels/{id}/mute
-func (s *ChannelsService) Mute(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/api/{session}/channels/{id}/mute"))
+func (s *ChannelsService) Mute(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/api/{session}/channels/{id}/mute"))
 }
 
 // Unmute — Unmute the channel.
 //
 // POST /api/{session}/channels/{id}/unmute
-func (s *ChannelsService) Unmute(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/api/{session}/channels/{id}/unmute"))
+func (s *ChannelsService) Unmute(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/api/{session}/channels/{id}/unmute"))
 }
 
 // SearchByView — Search for channels (by view)
@@ -986,8 +986,8 @@ func (s *ContactsService) Unblock(ctx context.Context, body ContactRequest) (any
 // that - use /contacts/check-exists endpoint below.
 //
 // GET /api/{session}/contacts/{id}
-func (s *ContactsService) ContactsSessionGet(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/contacts/{id}"))
+func (s *ContactsService) ContactsSessionGet(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/contacts/{id}"))
 }
 
 // Put — Create or update contact
@@ -1017,8 +1017,8 @@ func (s *ContactsService) GetLidsCount(ctx context.Context) (CountResponse, erro
 // FindPnByLid — Get phone number by lid
 //
 // GET /api/{session}/lids/{lid}
-func (s *ContactsService) FindPnByLid(ctx context.Context, lID string) (LidToPhoneNumber, error) {
-	return decode[LidToPhoneNumber](s.client.request().URLParameters("session", s.client.session, "lid", lID).Send(ctx, "GET", "/api/{session}/lids/{lid}"))
+func (s *ContactsService) FindPnByLid(ctx context.Context, lid string) (LidToPhoneNumber, error) {
+	return decode[LidToPhoneNumber](s.client.request().URLParameters("session", s.client.session, "lid", lid).Send(ctx, "GET", "/api/{session}/lids/{lid}"))
 }
 
 // FindLidByPhoneNumber — Get lid by phone number (chat id)
@@ -1078,43 +1078,43 @@ func (s *GroupsService) RefreshGroups(ctx context.Context) (any, error) {
 // GetGroup — Get the group.
 //
 // GET /api/{session}/groups/{id}
-func (s *GroupsService) GetGroup(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}"))
+func (s *GroupsService) GetGroup(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}"))
 }
 
 // DeleteGroup — Delete the group.
 //
 // DELETE /api/{session}/groups/{id}
-func (s *GroupsService) DeleteGroup(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "DELETE", "/api/{session}/groups/{id}"))
+func (s *GroupsService) DeleteGroup(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "DELETE", "/api/{session}/groups/{id}"))
 }
 
 // LeaveGroup — Leave the group.
 //
 // POST /api/{session}/groups/{id}/leave
-func (s *GroupsService) LeaveGroup(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/api/{session}/groups/{id}/leave"))
+func (s *GroupsService) LeaveGroup(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/api/{session}/groups/{id}/leave"))
 }
 
 // GetChatPicture — Get group picture
 //
 // GET /api/{session}/groups/{id}/picture
-func (s *GroupsService) GetChatPicture(ctx context.Context, iD string, params *GroupsGetChatPictureParams) (ChatPictureResponse, error) {
-	return decode[ChatPictureResponse](s.client.request().URLParameters("session", s.client.session, "id", iD).Query(params.values(s.client.session)).Send(ctx, "GET", "/api/{session}/groups/{id}/picture"))
+func (s *GroupsService) GetChatPicture(ctx context.Context, id string, params *GroupsGetChatPictureParams) (ChatPictureResponse, error) {
+	return decode[ChatPictureResponse](s.client.request().URLParameters("session", s.client.session, "id", id).Query(params.values(s.client.session)).Send(ctx, "GET", "/api/{session}/groups/{id}/picture"))
 }
 
 // SetPicture — Set group picture
 //
 // PUT /api/{session}/groups/{id}/picture
-func (s *GroupsService) SetPicture(ctx context.Context, iD string, body ProfilePictureRequest) (WahaResult, error) {
-	return decode[WahaResult](s.client.request().URLParameters("id", iD, "session", s.client.session).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/picture"))
+func (s *GroupsService) SetPicture(ctx context.Context, id string, body ProfilePictureRequest) (WahaResult, error) {
+	return decode[WahaResult](s.client.request().URLParameters("id", id, "session", s.client.session).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/picture"))
 }
 
 // DeletePicture — Delete group picture
 //
 // DELETE /api/{session}/groups/{id}/picture
-func (s *GroupsService) DeletePicture(ctx context.Context, iD string) (WahaResult, error) {
-	return decode[WahaResult](s.client.request().URLParameters("id", iD, "session", s.client.session).Send(ctx, "DELETE", "/api/{session}/groups/{id}/picture"))
+func (s *GroupsService) DeletePicture(ctx context.Context, id string) (WahaResult, error) {
+	return decode[WahaResult](s.client.request().URLParameters("id", id, "session", s.client.session).Send(ctx, "DELETE", "/api/{session}/groups/{id}/picture"))
 }
 
 // SetDescription — Updates the group description.
@@ -1123,8 +1123,8 @@ func (s *GroupsService) DeletePicture(ctx context.Context, iD string) (WahaResul
 // not have the necessary permissions.
 //
 // PUT /api/{session}/groups/{id}/description
-func (s *GroupsService) SetDescription(ctx context.Context, iD string, body DescriptionRequest) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/description"))
+func (s *GroupsService) SetDescription(ctx context.Context, id string, body DescriptionRequest) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/description"))
 }
 
 // SetSubject — Updates the group subject
@@ -1133,8 +1133,8 @@ func (s *GroupsService) SetDescription(ctx context.Context, iD string, body Desc
 // not have the necessary permissions.
 //
 // PUT /api/{session}/groups/{id}/subject
-func (s *GroupsService) SetSubject(ctx context.Context, iD string, body SubjectRequest) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/subject"))
+func (s *GroupsService) SetSubject(ctx context.Context, id string, body SubjectRequest) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/subject"))
 }
 
 // GetInfoAdminOnly — Get the group's 'info admin only' settings.
@@ -1142,8 +1142,8 @@ func (s *GroupsService) SetSubject(ctx context.Context, iD string, body SubjectR
 // You can allow only admins to edit group info (title, description, photo).
 //
 // GET /api/{session}/groups/{id}/settings/security/info-admin-only
-func (s *GroupsService) GetInfoAdminOnly(ctx context.Context, iD string) (SettingsSecurityChangeInfo, error) {
-	return decode[SettingsSecurityChangeInfo](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/info-admin-only"))
+func (s *GroupsService) GetInfoAdminOnly(ctx context.Context, id string) (SettingsSecurityChangeInfo, error) {
+	return decode[SettingsSecurityChangeInfo](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/info-admin-only"))
 }
 
 // SetInfoAdminOnly — Updates the group "info admin only" settings.
@@ -1151,8 +1151,8 @@ func (s *GroupsService) GetInfoAdminOnly(ctx context.Context, iD string) (Settin
 // You can allow only admins to edit group info (title, description, photo).
 //
 // PUT /api/{session}/groups/{id}/settings/security/info-admin-only
-func (s *GroupsService) SetInfoAdminOnly(ctx context.Context, iD string, body SettingsSecurityChangeInfo) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/info-admin-only"))
+func (s *GroupsService) SetInfoAdminOnly(ctx context.Context, id string, body SettingsSecurityChangeInfo) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/info-admin-only"))
 }
 
 // GetMessagesAdminOnly — Get settings - who can send messages
@@ -1160,8 +1160,8 @@ func (s *GroupsService) SetInfoAdminOnly(ctx context.Context, iD string, body Se
 // The group settings to only allow admins to send messages.
 //
 // GET /api/{session}/groups/{id}/settings/security/messages-admin-only
-func (s *GroupsService) GetMessagesAdminOnly(ctx context.Context, iD string) (SettingsSecurityChangeInfo, error) {
-	return decode[SettingsSecurityChangeInfo](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/messages-admin-only"))
+func (s *GroupsService) GetMessagesAdminOnly(ctx context.Context, id string) (SettingsSecurityChangeInfo, error) {
+	return decode[SettingsSecurityChangeInfo](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/messages-admin-only"))
 }
 
 // SetMessagesAdminOnly — Update settings - who can send messages
@@ -1169,8 +1169,8 @@ func (s *GroupsService) GetMessagesAdminOnly(ctx context.Context, iD string) (Se
 // Updates the group settings to only allow admins to send messages.
 //
 // PUT /api/{session}/groups/{id}/settings/security/messages-admin-only
-func (s *GroupsService) SetMessagesAdminOnly(ctx context.Context, iD string, body SettingsSecurityChangeInfo) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/messages-admin-only"))
+func (s *GroupsService) SetMessagesAdminOnly(ctx context.Context, id string, body SettingsSecurityChangeInfo) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/messages-admin-only"))
 }
 
 // GetMemberAddMode — Get settings - who can add new members
@@ -1178,8 +1178,8 @@ func (s *GroupsService) SetMessagesAdminOnly(ctx context.Context, iD string, bod
 // The group settings for who can add new members to the group - all members or admins only.
 //
 // GET /api/{session}/groups/{id}/settings/security/member-add-mode
-func (s *GroupsService) GetMemberAddMode(ctx context.Context, iD string) (SettingsMemberAddMode, error) {
-	return decode[SettingsMemberAddMode](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/member-add-mode"))
+func (s *GroupsService) GetMemberAddMode(ctx context.Context, id string) (SettingsMemberAddMode, error) {
+	return decode[SettingsMemberAddMode](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/member-add-mode"))
 }
 
 // SetMemberAddMode — Update settings - who can add new members
@@ -1188,8 +1188,8 @@ func (s *GroupsService) GetMemberAddMode(ctx context.Context, iD string) (Settin
 // only.
 //
 // PUT /api/{session}/groups/{id}/settings/security/member-add-mode
-func (s *GroupsService) SetMemberAddMode(ctx context.Context, iD string, body SettingsMemberAddMode) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/member-add-mode"))
+func (s *GroupsService) SetMemberAddMode(ctx context.Context, id string, body SettingsMemberAddMode) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/member-add-mode"))
 }
 
 // GetMemberShareHistoryMode — Get settings - members can send message history to new members
@@ -1198,8 +1198,8 @@ func (s *GroupsService) SetMemberAddMode(ctx context.Context, iD string, body Se
 // admins can.
 //
 // GET /api/{session}/groups/{id}/settings/security/member-share-history-mode
-func (s *GroupsService) GetMemberShareHistoryMode(ctx context.Context, iD string) (SettingsMemberShareHistoryMode, error) {
-	return decode[SettingsMemberShareHistoryMode](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/member-share-history-mode"))
+func (s *GroupsService) GetMemberShareHistoryMode(ctx context.Context, id string) (SettingsMemberShareHistoryMode, error) {
+	return decode[SettingsMemberShareHistoryMode](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/member-share-history-mode"))
 }
 
 // SetMemberShareHistoryMode — Update settings - members can send message history to new members
@@ -1208,8 +1208,8 @@ func (s *GroupsService) GetMemberShareHistoryMode(ctx context.Context, iD string
 // only admins can.
 //
 // PUT /api/{session}/groups/{id}/settings/security/member-share-history-mode
-func (s *GroupsService) SetMemberShareHistoryMode(ctx context.Context, iD string, body SettingsMemberShareHistoryMode) (bool, error) {
-	return decode[bool](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/member-share-history-mode"))
+func (s *GroupsService) SetMemberShareHistoryMode(ctx context.Context, id string, body SettingsMemberShareHistoryMode) (bool, error) {
+	return decode[bool](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/member-share-history-mode"))
 }
 
 // GetMembershipApprovalMode — Get settings - approve new members
@@ -1217,8 +1217,8 @@ func (s *GroupsService) SetMemberShareHistoryMode(ctx context.Context, iD string
 // Returns whether admin approval is required for users requesting to join the group.
 //
 // GET /api/{session}/groups/{id}/settings/security/membership-approval
-func (s *GroupsService) GetMembershipApprovalMode(ctx context.Context, iD string) (SettingsMembershipApproval, error) {
-	return decode[SettingsMembershipApproval](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/membership-approval"))
+func (s *GroupsService) GetMembershipApprovalMode(ctx context.Context, id string) (SettingsMembershipApproval, error) {
+	return decode[SettingsMembershipApproval](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/settings/security/membership-approval"))
 }
 
 // SetMembershipApprovalMode — Update settings - approve new members
@@ -1226,85 +1226,85 @@ func (s *GroupsService) GetMembershipApprovalMode(ctx context.Context, iD string
 // Enables or disables admin approval for users requesting to join the group.
 //
 // PUT /api/{session}/groups/{id}/settings/security/membership-approval
-func (s *GroupsService) SetMembershipApprovalMode(ctx context.Context, iD string, body SettingsMembershipApproval) (bool, error) {
-	return decode[bool](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/membership-approval"))
+func (s *GroupsService) SetMembershipApprovalMode(ctx context.Context, id string, body SettingsMembershipApproval) (bool, error) {
+	return decode[bool](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "PUT", "/api/{session}/groups/{id}/settings/security/membership-approval"))
 }
 
 // GetGroupJoinRequests — Get pending requests to join the group
 //
 // GET /api/{session}/groups/{id}/participants/join-requests
-func (s *GroupsService) GetGroupJoinRequests(ctx context.Context, iD string) ([]GroupJoinRequest, error) {
-	return decode[[]GroupJoinRequest](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/participants/join-requests"))
+func (s *GroupsService) GetGroupJoinRequests(ctx context.Context, id string) ([]GroupJoinRequest, error) {
+	return decode[[]GroupJoinRequest](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/participants/join-requests"))
 }
 
 // ApproveGroupJoinRequests — Approve pending requests to join the group
 //
 // POST /api/{session}/groups/{id}/participants/join-requests/approve
-func (s *GroupsService) ApproveGroupJoinRequests(ctx context.Context, iD string, body ParticipantsRequest) ([]GroupJoinRequestResult, error) {
-	return decode[[]GroupJoinRequestResult](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/join-requests/approve"))
+func (s *GroupsService) ApproveGroupJoinRequests(ctx context.Context, id string, body ParticipantsRequest) ([]GroupJoinRequestResult, error) {
+	return decode[[]GroupJoinRequestResult](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/join-requests/approve"))
 }
 
 // RejectGroupJoinRequests — Reject pending requests to join the group
 //
 // POST /api/{session}/groups/{id}/participants/join-requests/reject
-func (s *GroupsService) RejectGroupJoinRequests(ctx context.Context, iD string, body ParticipantsRequest) ([]GroupJoinRequestResult, error) {
-	return decode[[]GroupJoinRequestResult](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/join-requests/reject"))
+func (s *GroupsService) RejectGroupJoinRequests(ctx context.Context, id string, body ParticipantsRequest) ([]GroupJoinRequestResult, error) {
+	return decode[[]GroupJoinRequestResult](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/join-requests/reject"))
 }
 
 // GetInviteCode — Gets the invite code for the group.
 //
 // GET /api/{session}/groups/{id}/invite-code
-func (s *GroupsService) GetInviteCode(ctx context.Context, iD string) (string, error) {
-	return decode[string](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/invite-code"))
+func (s *GroupsService) GetInviteCode(ctx context.Context, id string) (string, error) {
+	return decode[string](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/invite-code"))
 }
 
 // RevokeInviteCode — Invalidates the current group invite code and generates a new one.
 //
 // POST /api/{session}/groups/{id}/invite-code/revoke
-func (s *GroupsService) RevokeInviteCode(ctx context.Context, iD string) (string, error) {
-	return decode[string](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/api/{session}/groups/{id}/invite-code/revoke"))
+func (s *GroupsService) RevokeInviteCode(ctx context.Context, id string) (string, error) {
+	return decode[string](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/api/{session}/groups/{id}/invite-code/revoke"))
 }
 
 // GetParticipants — Get participants
 //
 // GET /api/{session}/groups/{id}/participants
-func (s *GroupsService) GetParticipants(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/participants"))
+func (s *GroupsService) GetParticipants(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/participants"))
 }
 
 // GetGroupParticipants — Get group participants.
 //
 // GET /api/{session}/groups/{id}/participants/v2
-func (s *GroupsService) GetGroupParticipants(ctx context.Context, iD string) ([]GroupParticipant, error) {
-	return decode[[]GroupParticipant](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "GET", "/api/{session}/groups/{id}/participants/v2"))
+func (s *GroupsService) GetGroupParticipants(ctx context.Context, id string) ([]GroupParticipant, error) {
+	return decode[[]GroupParticipant](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "GET", "/api/{session}/groups/{id}/participants/v2"))
 }
 
 // AddParticipants — Add participants
 //
 // POST /api/{session}/groups/{id}/participants/add
-func (s *GroupsService) AddParticipants(ctx context.Context, iD string, body ParticipantsRequest) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/add"))
+func (s *GroupsService) AddParticipants(ctx context.Context, id string, body ParticipantsRequest) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/add"))
 }
 
 // RemoveParticipants — Remove participants
 //
 // POST /api/{session}/groups/{id}/participants/remove
-func (s *GroupsService) RemoveParticipants(ctx context.Context, iD string, body ParticipantsRequest) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/remove"))
+func (s *GroupsService) RemoveParticipants(ctx context.Context, id string, body ParticipantsRequest) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/participants/remove"))
 }
 
 // PromoteToAdmin — Promote participants to admin users.
 //
 // POST /api/{session}/groups/{id}/admin/promote
-func (s *GroupsService) PromoteToAdmin(ctx context.Context, iD string, body ParticipantsRequest) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/admin/promote"))
+func (s *GroupsService) PromoteToAdmin(ctx context.Context, id string, body ParticipantsRequest) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/admin/promote"))
 }
 
 // DemoteToAdmin — Demotes participants to regular users.
 //
 // POST /api/{session}/groups/{id}/admin/demote
-func (s *GroupsService) DemoteToAdmin(ctx context.Context, iD string, body ParticipantsRequest) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/admin/demote"))
+func (s *GroupsService) DemoteToAdmin(ctx context.Context, id string, body ParticipantsRequest) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).JSON(body).Send(ctx, "POST", "/api/{session}/groups/{id}/admin/demote"))
 }
 
 // PresenceService calls the WAHA Presence endpoints.
@@ -1442,7 +1442,7 @@ type MediaService struct {
 //
 // POST /api/{session}/media/convert/voice
 func (s *MediaService) ConvertVoice(ctx context.Context, body VoiceFileDto) ([]byte, error) {
-	res, err := s.client.request().URLParameters("session", s.client.session).JSON(body).Send(ctx, "POST", "/api/{session}/media/convert/voice")
+	res, err := s.client.request().URLParameters("session", s.client.session).JSON(body).Accept("audio/ogg; codecs=opus").Send(ctx, "POST", "/api/{session}/media/convert/voice")
 	if err != nil {
 		return nil, err
 	}
@@ -1453,7 +1453,7 @@ func (s *MediaService) ConvertVoice(ctx context.Context, body VoiceFileDto) ([]b
 //
 // POST /api/{session}/media/convert/video
 func (s *MediaService) ConvertVideo(ctx context.Context, body VideoFileDto) ([]byte, error) {
-	res, err := s.client.request().URLParameters("session", s.client.session).JSON(body).Send(ctx, "POST", "/api/{session}/media/convert/video")
+	res, err := s.client.request().URLParameters("session", s.client.session).JSON(body).Accept("video/mp4").Send(ctx, "POST", "/api/{session}/media/convert/video")
 	if err != nil {
 		return nil, err
 	}
@@ -1485,25 +1485,25 @@ func (s *AppsService) Create(ctx context.Context, body App) (any, error) {
 // Get — Get app by ID
 //
 // GET /api/apps/{id}
-func (s *AppsService) Get(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("id", iD).Send(ctx, "GET", "/api/apps/{id}"))
+func (s *AppsService) Get(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("id", id).Send(ctx, "GET", "/api/apps/{id}"))
 }
 
 // Update — Update an existing app
 //
 // PUT /api/apps/{id}
-func (s *AppsService) Update(ctx context.Context, iD string, body App) (any, error) {
+func (s *AppsService) Update(ctx context.Context, id string, body App) (any, error) {
 	if body.Session == "" {
 		body.Session = s.client.session
 	}
-	return decode[any](s.client.request().URLParameters("id", iD).JSON(body).Send(ctx, "PUT", "/api/apps/{id}"))
+	return decode[any](s.client.request().URLParameters("id", id).JSON(body).Send(ctx, "PUT", "/api/apps/{id}"))
 }
 
 // Delete — Delete an app
 //
 // DELETE /api/apps/{id}
-func (s *AppsService) Delete(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("id", iD).Send(ctx, "DELETE", "/api/apps/{id}"))
+func (s *AppsService) Delete(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("id", id).Send(ctx, "DELETE", "/api/apps/{id}"))
 }
 
 // Purge — Purge app storage by app ID
@@ -1511,8 +1511,8 @@ func (s *AppsService) Delete(ctx context.Context, iD string) (any, error) {
 // Delete the app's stored data (database rows, caches) while keeping the app configured.
 //
 // POST /api/apps/{id}/purge
-func (s *AppsService) Purge(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("id", iD).Send(ctx, "POST", "/api/apps/{id}/purge"))
+func (s *AppsService) Purge(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("id", id).Send(ctx, "POST", "/api/apps/{id}/purge"))
 }
 
 // PurgeUniqueApp — Purge app storage by app name and session
@@ -1622,8 +1622,8 @@ type AppsChatwootService struct {
 // Webhook — Chatwoot Webhook
 //
 // POST /webhooks/chatwoot/{session}/{id}
-func (s *AppsChatwootService) Webhook(ctx context.Context, iD string) (any, error) {
-	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", iD).Send(ctx, "POST", "/webhooks/chatwoot/{session}/{id}"))
+func (s *AppsChatwootService) Webhook(ctx context.Context, id string) (any, error) {
+	return decode[any](s.client.request().URLParameters("session", s.client.session, "id", id).Send(ctx, "POST", "/webhooks/chatwoot/{session}/{id}"))
 }
 
 // GetLanguages — Get available languages for Chatwoot app
